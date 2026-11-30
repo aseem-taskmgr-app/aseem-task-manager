@@ -1,7 +1,9 @@
 FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core fonts-noto-core && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
-COPY app.zip /srv/app.zip
-RUN python -c "import zipfile; zipfile.ZipFile('app.zip').extractall('.')"
+COPY part* /srv/
+RUN cat part* | base64 -d > app.zip && python -c "import zipfile; zipfile.ZipFile('app.zip').extractall('.')"
+RUN mkdir -p backend/app/fonts && cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf backend/app/fonts/ && cp /usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf /usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf backend/app/fonts/
 RUN pip install --no-cache-dir -r backend/requirements.txt psycopg2-binary
 WORKDIR /srv/backend
 ENV ATM_DIST=/srv/frontend/dist
