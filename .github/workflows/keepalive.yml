@@ -1,0 +1,11 @@
+name: keepalive
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping app
+        run: curl -fsS -m 90 https://aseem-task-manager.onrender.com/api/auth/status || true
